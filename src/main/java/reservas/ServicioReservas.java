@@ -83,25 +83,30 @@ public class ServicioReservas {
     }
 
    // HU-02 · Cancelar una reserva. 
-public void cancelar(int idReserva, String estudiante) {
+/** HU-02 · Cancelar una reserva (CA-06 a CA-09). */
+public void cancelar(int idReserva, String estudiante, LocalDateTime ahora) {
 
     Reserva reserva = buscar(idReserva);
 
-    // Validar que la reserva exista
+    // CA-09: verificar que la reserva exista
     if (reserva == null) {
         throw new IllegalArgumentException(
-            "La reserva no existe"
-        );
+                "La reserva no existe.");
     }
 
-    // Validar que pertenezca al estudiante
+    // CA-08: verificar que pertenezca al estudiante
     if (!reserva.getEstudiante().equals(estudiante)) {
-        throw new IllegalStateException(
-            "No puedes cancelar una reserva de otro estudiante"
-        );
+        throw new IllegalArgumentException(
+                "Solo quien hizo la reserva puede cancelarla");
     }
 
-    // Cancelar la reserva
+    // CA-07: verificar la anticipacion minima
+    if (ahora.isAfter(reserva.getInicio().minusHours(1))) {
+        throw new IllegalStateException(
+                "Solo se puede cancelar con al menos 1 hora de anticipación.");
+    }
+
+    // CA-06: liberar laboratorio y recuperar cupo
     reservas.remove(reserva);
 }
 }
